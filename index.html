@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏰</text></svg>">
+    <title>Infinity Timer - Screen Time Reminder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #3498db;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #2d5ba3, #3d8bcc);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(0, 0, 0, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            margin: auto;
+        }
+        
+        /* Header Section */
+        .header {
+            text-align: center;
+            padding: 20px 15px;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .notification-status {
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .status-enabled {
+            background-color: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            border: 2px solid #2ecc71;
+        }
+        
+        .status-disabled {
+            background-color: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+        }
+        
+        /* Timer Section */
+        .timer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 15px;
+        }
+        
+        .phase-info {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 12px 25px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .screen-phase {
+            background-color: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            border: 2px solid #2ecc71;
+        }
+        
+        .rest-phase {
+            background-color: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+        }
+        
+        .timer-display {
+            font-size: clamp(3rem, 12vw, 5rem);
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 300px;
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        button {
+            padding: 14px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            flex: 1;
+            min-width: 120px;
+            touch-action: manipulation;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .start-btn {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .stop-btn {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .reset-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .notification-btn {
+            background-color: var(--warning-color);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            padding: 16px;
+        }
+        
+        /* Settings */
+        .settings {
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 20px 15px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .setting-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .setting-group h3 {
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: #feb47b;
+            text-align: center;
+        }
+        
+        .time-input {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 1.2rem;
+            width: 100%;
+        }
+        
+        .time-input input {
+            width: 90px;
+            padding: 14px;
+            font-size: 1.3rem;
+            text-align: center;
+            border: none;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .time-input input:focus {
+            outline: 2px solid var(--primary-color);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .time-input input::-webkit-inner-spin-button,
+        .time-input input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .time-input span {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .volume-slider {
+            width: 70%;
+            max-width: 200px;
+            height: 10px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--warning-color);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .volume-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--warning-color);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        /* Test Buttons */
+        .test-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            width: 100%;
+            align-items: center;
+        }
+        
+        .test-btn {
+            padding: 12px 20px;
+            font-size: 1rem;
+            background-color: #9b59b6;
+            color: white;
+            width: 90%;
+            max-width: 300px;
+        }
+        
+        /* Instructions */
+        .instructions {
+            padding: 20px 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.5;
+        }
+        
+        .instructions h3 {
+            color: #feb47b;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        /* Alert Notification */
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 90%;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .alert-notification.show {
+            opacity: 1;
+            top: 30px;
+            pointer-events: all;
+        }
+        
+        .alert-notification.rest {
+            background: #e74c3c;
+        }
+        
+        .alert-notification-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .alert-notification-message {
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+        
+        /* Debug Info */
+        .debug-info {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Mobile Specific Styles */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 15px 10px;
+            }
+            
+            .timer-section {
+                padding: 20px 10px;
+            }
+            
+            .timer-display {
+                padding: 12px 20px;
+                width: 95%;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 90%;
+                max-width: 280px;
+                padding: 16px 20px;
+            }
+            
+            .settings {
+                padding: 15px 10px;
+            }
+            
+            .instructions {
+                padding: 15px 10px;
+            }
+            
+            .notification-status {
+                font-size: 0.85rem;
+                padding: 10px 12px;
+            }
+        }
+        
+        /* Desktop Specific Styles */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 550px;
+            }
+            
+            .controls {
+                flex-wrap: nowrap;
+            }
+            
+            button {
+                min-width: 140px;
+            }
+        }
+        
+        /* Focus styles for accessibility */
+        button:focus,
+        input:focus {
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        /* Animation for timer */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        .timer-pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        /* Loading animation */
+        @keyframes loading {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        .loading {
+            animation: loading 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="alert-notification" id="alertNotification">
+        <div class="alert-notification-title" id="alertTitle">Title</div>
+        <div class="alert-notification-message" id="alertMessage">Message</div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-infinity"></i> Infinity Timer</h1>
+            <p class="subtitle">Screen Time & Rest Time Reminder</p>
+            <div class="notification-status status-disabled" id="notificationStatus">
+                <i class="fas fa-bell-slash"></i>
+                <span>Tap "Enable Notifications" below</span>
+            </div>
+        </div>
+        
+        <div class="timer-section">
+            <div class="phase-info screen-phase" id="phaseInfo">
+                Screen Time - Focus on your work
+            </div>
+            
+            <div class="timer-display" id="timerDisplay">
+                20:00
+            </div>
+            
+            <div class="controls">
+                <button class="start-btn" id="startBtn">
+                    <i class="fas fa-play"></i> Start Timer
+                </button>
+                <button class="stop-btn" id="stopBtn" disabled>
+                    <i class="fas fa-pause"></i> Pause
+                </button>
+                <button class="reset-btn" id="resetBtn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+            
+            <button class="notification-btn" id="enableNotificationBtn">
+                <i class="fas fa-bell"></i> Enable Notifications
+            </button>
+            
+            <div class="test-section">
+                <button class="test-btn" id="testScreenSound">
+                    <i class="fas fa-desktop"></i> Test Screen Alert
+                </button>
+                <button class="test-btn" id="testRestSound">
+                    <i class="fas fa-bed"></i> Test Rest Alert
+                </button>
+            </div>
+        </div>
+        
+        <div class="settings">
+            <div class="setting-group">
+                <h3><i class="fas fa-desktop"></i> Screen Time</h3>
+                <div class="time-input">
+                    <input type="number" id="screenTime" min="1" max="120" value="20">
+                    <span>minutes</span>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h3><i class="fas fa-bed"></i> Rest Time</h3>
+                <div class="time-input">
+                    <input type="number" id="restTime" min="1" max="60" value="3">
+                    <span>minutes</span>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h3><i class="fas fa-volume-up"></i> Sound Volume</h3>
+                <div class="volume-control">
+                    <i class="fas fa-volume-down"></i>
+                    <input type="range" min="0" max="1" step="0.1" value="0.7" class="volume-slider" id="volumeSlider">
+                    <i class="fas fa-volume-up"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use</h3>
+            <ul>
+                <li><strong>1.</strong> Tap "Enable Notifications" and ALLOW when Chrome asks</li>
+                <li><strong>2.</strong> Tap "Start Timer" to begin</li>
+                <li><strong>3.</strong> Every 20 minutes: "Screen Time Complete!" alert</li>
+                <li><strong>4.</strong> Every 3 minutes: "Rest Time Complete!" alert</li>
+                <li><strong>5.</strong> Cycle repeats forever until paused</li>
+                <li><strong>6.</strong> Works even when phone is locked or using other apps</li>
+                <li><strong>7.</strong> Keep Chrome running in background</li>
+            </ul>
+        </div>
+        
+        <div class="debug-info" id="debugInfo">
+            Ready to start
+        </div>
+    </div>
+
+    <script>
+        // ==================== DOM ELEMENTS ====================
+        const timerDisplay = document.getElementById('timerDisplay');
+        const phaseInfo = document.getElementById('phaseInfo');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const screenTimeInput = document.getElementById('screenTime');
+        const restTimeInput = document.getElementById('restTime');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const testScreenSoundBtn = document.getElementById('testScreenSound');
+        const testRestSoundBtn = document.getElementById('testRestSound');
+        const enableNotificationBtn = document.getElementById('enableNotificationBtn');
+        const notificationStatus = document.getElementById('notificationStatus');
+        const alertNotification = document.getElementById('alertNotification');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertMessage = document.getElementById('alertMessage');
+        const debugInfo = document.getElementById('debugInfo');
+        
+        // ==================== DEVICE DETECTION ====================
+        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|Windows Phone/i.test(navigator.userAgent);
+        const isChrome = /Chrome|CriOS/i.test(navigator.userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        
+        // ==================== GLOBAL VARIABLES ====================
+        let audioContext = null;
+        let currentVolume = 0.7;
+        let timer = null;
+        let isRunning = false;
+        let isScreenPhase = true;
+        let timeLeft = 20 * 60;
+        let totalTime = 20 * 60;
+        let notificationPermission = false;
+        let wakeLock = null;
+        let lastNotificationTime = 0;
+        
+        // ==================== INITIALIZATION ====================
+        function init() {
+            updateDebugInfo(`Device: ${isMobile ? 'Mobile' : 'Desktop'} | Browser: ${isChrome ? 'Chrome' : 'Other'}`);
+            updateTimerDisplay();
+            checkNotificationPermission();
+            setupEventListeners();
+            initAudio();
+            
+            // Show welcome message
+            setTimeout(() => {
+                showAlert("Infinity Timer Ready", "Tap 'Start Timer' to begin", "screen");
+            }, 1000);
+        }
+        
+        // ==================== EVENT LISTENERS ====================
+        function setupEventListeners() {
+            // Button events
+            startBtn.addEventListener('click', startTimer);
+            stopBtn.addEventListener('click', stopTimer);
+            resetBtn.addEventListener('click', resetTimer);
+            
+            // Input events
+            screenTimeInput.addEventListener('change', updateTimers);
+            restTimeInput.addEventListener('change', updateTimers);
+            volumeSlider.addEventListener('input', updateVolume);
+            
+            // Test buttons
+            testScreenSoundBtn.addEventListener('click', testScreenAlert);
+            testRestSoundBtn.addEventListener('click', testRestAlert);
+            
+            // Notification button
+            enableNotificationBtn.addEventListener('click', requestNotificationPermission);
+            
+            // Page visibility
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            
+            // Prevent sleep on mobile
+            document.addEventListener('touchstart', wakeUpAudio);
+            document.addEventListener('click', wakeUpAudio);
+            
+            // Before unload cleanup
+            window.addEventListener('beforeunload', cleanup);
+        }
+        
+        // ==================== TIMER FUNCTIONS ====================
+        function startTimer() {
+            if (isRunning) return;
+            
+            updateDebugInfo("Starting timer...");
+            
+            // Wake up audio context
+            wakeUpAudio();
+            
+            isRunning = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Running...';
+            startBtn.classList.add('loading');
+            timerDisplay.classList.add('timer-pulse');
+            
+            // Show start alert
+            showAlert("Timer Started", `${screenTimeInput.value} min work → ${restTimeInput.value} min rest`, "screen");
+            
+            // Request wake lock for mobile
+            requestWakeLock();
+            
+            // Start timer interval
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    switchPhase();
+                }
+            }, 1000);
+            
+            updateDebugInfo(`Timer running: ${isScreenPhase ? 'Screen Time' : 'Rest Time'}`);
+        }
+        
+        function stopTimer() {
+            if (!isRunning) return;
+            
+            clearInterval(timer);
+            isRunning = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Timer';
+            startBtn.classList.remove('loading');
+            timerDisplay.classList.remove('timer-pulse');
+            
+            // Release wake lock
+            releaseWakeLock();
+            
+            showAlert("Timer Paused", "Tap Start to continue", "rest");
+            updateDebugInfo("Timer paused");
+        }
+        
+        function resetTimer() {
+            stopTimer();
+            isScreenPhase = true;
+            updateTimers();
+            updateTimerDisplay();
+            updatePhaseInfo();
+            showAlert("Timer Reset", "Ready to start again", "screen");
+            updateDebugInfo("Timer reset");
+        }
+        
+        function switchPhase() {
+            isScreenPhase = !isScreenPhase;
+            
+            if (isScreenPhase) {
+                // Switching to Screen Time (Rest Time finished)
+                totalTime = parseInt(screenTimeInput.value) * 60;
+                const restMinutes = parseInt(restTimeInput.value);
+                
+                showAlert(
+                    "Rest Time Complete!",
+                    `Your rest time ${restMinutes} minutes up`,
+                    "rest"
+                );
+                
+                // Send notification
+                sendNotification(
+                    "Rest Time Complete!",
+                    `Your rest time ${restMinutes} minutes up`,
+                    "rest"
+                );
+                
+            } else {
+                // Switching to Rest Time (Screen Time finished)
+                totalTime = parseInt(restTimeInput.value) * 60;
+                const screenMinutes = parseInt(screenTimeInput.value);
+                
+                showAlert(
+                    "Screen Time Complete!",
+                    `Your screen time ${screenMinutes} minutes up`,
+                    "screen"
+                );
+                
+                // Send notification
+                sendNotification(
+                    "Screen Time Complete!",
+                    `Your screen time ${screenMinutes} minutes up`,
+                    "screen"
+                );
+            }
+            
+            timeLeft = totalTime;
+            updateTimerDisplay();
+            updatePhaseInfo();
+            updateDebugInfo(`Switched to: ${isScreenPhase ? 'Screen Time' : 'Rest Time'}`);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Visual feedback when time is running low
+            if (timeLeft <= 60) {
+                timerDisplay.style.color = '#ff7e5f';
+                timerDisplay.style.textShadow = '0 0 20px rgba(255, 126, 95, 0.8)';
+            } else {
+                timerDisplay.style.color = 'white';
+                timerDisplay.style.textShadow = '0 0 20px rgba(255, 255, 255, 0.5)';
+            }
+        }
+        
+        function updatePhaseInfo() {
+            if (isScreenPhase) {
+                phaseInfo.textContent = "Screen Time - Focus on your work";
+                phaseInfo.className = "phase-info screen-phase";
+            } else {
+                phaseInfo.textContent = "Rest Time - Take a break";
+                phaseInfo.className = "phase-info rest-phase";
+            }
+        }
+        
+        function updateTimers() {
+            if (isScreenPhase) {
+                totalTime = parseInt(screenTimeInput.value) * 60;
+            } else {
+                totalTime = parseInt(restTimeInput.value) * 60;
+            }
+            
+            if (!isRunning) {
+                timeLeft = totalTime;
+                updateTimerDisplay();
+            }
+            
+            updatePhaseInfo();
+            updateDebugInfo(`Times updated: Screen=${screenTimeInput.value}min, Rest=${restTimeInput.value}min`);
+        }
+        
+        // ==================== NOTIFICATION FUNCTIONS ====================
+        function checkNotificationPermission() {
+            if (!("Notification" in window)) {
+                updateNotificationStatus("Browser doesn't support notifications", false);
+                return;
+            }
+            
+            if (Notification.permission === "granted") {
+                notificationPermission = true;
+                updateNotificationStatus("✓ Notifications enabled for all screens", true);
+                enableNotificationBtn.innerHTML = '<i class="fas fa-bell"></i> Notifications Enabled';
+                enableNotificationBtn.style.backgroundColor = "#2ecc71";
+                enableNotificationBtn.disabled = true;
+            } else if (Notification.permission === "denied") {
+                updateNotificationStatus("✗ Notifications blocked. Enable in Chrome settings", false);
+                enableNotificationBtn.innerHTML = '<i class="fas fa-bell-slash"></i> Notifications Blocked';
+                enableNotificationBtn.style.backgroundColor = "#e74c3c";
+            } else {
+                updateNotificationStatus("Tap 'Enable Notifications' to get alerts", false);
+            }
+        }
+        
+        function updateNotificationStatus(message, enabled) {
+            notificationStatus.innerHTML = `<i class="fas ${enabled ? 'fa-bell' : 'fa-bell-slash'}"></i> <span>${message}</span>`;
+            notificationStatus.className = `notification-status ${enabled ? 'status-enabled' : 'status-disabled'}`;
+        }
+        
+        function requestNotificationPermission() {
+            if (!("Notification" in window)) {
+                showAlert("Error", "Browser doesn't support notifications", "rest");
+                return;
+            }
+            
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    notificationPermission = true;
+                    updateNotificationStatus("✓ Notifications enabled! You'll get alerts everywhere", true);
+                    enableNotificationBtn.innerHTML = '<i class="fas fa-bell"></i> Notifications Enabled';
+                    enableNotificationBtn.style.backgroundColor = "#2ecc71";
+                    enableNotificationBtn.disabled = true;
+                    
+                    // Show test notification
+                    sendNotification(
+                        "Notifications Enabled!",
+                        "You'll now receive alerts even when using other apps",
+                        "screen"
+                    );
+                    
+                    // Vibrate on mobile
+                    if (isMobile && navigator.vibrate) {
+                        navigator.vibrate([200, 100, 200]);
+                    }
+                    
+                    updateDebugInfo("Notifications permission granted");
+                } else {
+                    updateNotificationStatus("✗ Notifications blocked. Allow in Chrome settings", false);
+                    enableNotificationBtn.innerHTML = '<i class="fas fa-bell-slash"></i> Notifications Blocked';
+                    enableNotificationBtn.style.backgroundColor = "#e74c3c";
+                    showAlert("Permission Denied", "Allow notifications in Chrome settings", "rest");
+                    updateDebugInfo("Notifications permission denied");
+                }
+            });
+        }
+        
+        function sendNotification(title, message, type) {
+            // Prevent too many notifications
+            const now = Date.now();
+            if (now - lastNotificationTime < 5000) return;
+            lastNotificationTime = now;
+            
+            // 1. Try browser notification
+            if (notificationPermission && "Notification" in window) {
+                try {
+                    const notification = new Notification(title, {
+                        body: message,
+                        icon: type === "screen" ? "💻" : "😴",
+                        tag: "infinity-timer",
+                        requireInteraction: true
+                    });
+                    
+                    notification.onclick = () => {
+                        window.focus();
+                        notification.close();
+                    };
+                    
+                    setTimeout(() => notification.close(), 10000);
+                } catch (error) {
+                    console.log("Browser notification failed:", error);
+                }
+            }
+            
+            // 2. Always play sound
+            if (type === "screen") {
+                playScreenTimeSound();
+            } else {
+                playRestTimeSound();
+            }
+            
+            // 3. Vibrate on mobile
+            if (isMobile && navigator.vibrate) {
+                const pattern = type === "screen" ? [300, 100, 300] : [200, 100, 200];
+                navigator.vibrate(pattern);
+            }
+            
+            updateDebugInfo(`Notification sent: ${title}`);
+        }
+        
+        // ==================== ALERT FUNCTIONS ====================
+        function showAlert(title, message, type) {
+            alertTitle.textContent = title;
+            alertMessage.textContent = message;
+            alertNotification.className = `alert-notification ${type}`;
+            
+            // Show
+            setTimeout(() => {
+                alertNotification.classList.add('show');
+            }, 10);
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                alertNotification.classList.remove('show');
+            }, 5000);
+        }
+        
+        function testScreenAlert() {
+            const screenMinutes = parseInt(screenTimeInput.value);
+            showAlert(
+                "Screen Time Test",
+                `Your screen time ${screenMinutes} minutes up`,
+                "screen"
+            );
+            playScreenTimeSound();
+            updateDebugInfo("Test: Screen alert");
+        }
+        
+        function testRestAlert() {
+            const restMinutes = parseInt(restTimeInput.value);
+            showAlert(
+                "Rest Time Test",
+                `Your rest time ${restMinutes} minutes up`,
+                "rest"
+            );
+            playRestTimeSound();
+            updateDebugInfo("Test: Rest alert");
+        }
+        
+        // ==================== AUDIO FUNCTIONS ====================
+        function initAudio() {
+            try {
+                // Create audio context on user interaction
+                const initAudioOnInteraction = () => {
+                    if (!audioContext) {
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        updateDebugInfo("Audio context created");
+                    }
+                    
+                    // Remove event listeners after first interaction
+                    document.removeEventListener('click', initAudioOnInteraction);
+                    document.removeEventListener('touchstart', initAudioOnInteraction);
+                };
+                
+                // Wait for user interaction
+                document.addEventListener('click', initAudioOnInteraction, { once: true });
+                document.addEventListener('touchstart', initAudioOnInteraction, { once: true });
+                
+            } catch (error) {
+                console.error("Audio init error:", error);
+                updateDebugInfo("Audio not supported");
+            }
+        }
+        
+        function wakeUpAudio() {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    updateDebugInfo("Audio resumed");
+                });
+            }
+        }
+        
+        function playSound(frequency = 440, duration = 0.5, type = 'sine') {
+            if (!audioContext) {
+                updateDebugInfo("Audio not ready");
+                return false;
+            }
+            
+            try {
+                // Ensure audio context is running
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(currentVolume, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+                
+                return true;
+            } catch (error) {
+                console.error("Sound error:", error);
+                return false;
+            }
+        }
+        
+        function playScreenTimeSound() {
+            playSound(440, 0.3, 'sine');
+            setTimeout(() => playSound(440, 0.3, 'sine'), 400);
+            setTimeout(() => playSound(440, 0.3, 'sine'), 800);
+            setTimeout(() => playSound(880, 0.5, 'sine'), 1200);
+        }
+        
+        function playRestTimeSound() {
+            playSound(523.25, 0.4, 'sine');
+            setTimeout(() => playSound(659.25, 0.4, 'sine'), 500);
+            setTimeout(() => playSound(783.99, 0.4, 'sine'), 1000);
+            setTimeout(() => playSound(1046.50, 0.6, 'sine'), 1500);
+        }
+        
+        function updateVolume() {
+            currentVolume = parseFloat(volumeSlider.value);
+            updateDebugInfo(`Volume: ${Math.round(currentVolume * 100)}%`);
+        }
+        
+        // ==================== MOBILE FEATURES ====================
+        function requestWakeLock() {
+            if (!isMobile || !navigator.wakeLock) return;
+            
+            navigator.wakeLock.request('screen').then(wl => {
+                wakeLock = wl;
+                updateDebugInfo("Wake lock acquired");
+                
+                // Handle release
+                wakeLock.addEventListener('release', () => {
+                    updateDebugInfo("Wake lock released");
+                });
+            }).catch(err => {
+                console.log("Wake lock error:", err);
+            });
+        }
+        
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release().then(() => {
+                    wakeLock = null;
+                    updateDebugInfo("Wake lock released");
+                });
+            }
+        }
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        function handleVisibilityChange() {
+            if (document.hidden) {
+                updateDebugInfo("App in background");
+            } else {
+                updateDebugInfo("App in foreground");
+                wakeUpAudio();
+            }
+        }
+        
+        function updateDebugInfo(message) {
+            debugInfo.textContent = `${new Date().toLocaleTimeString([], {hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit'})} - ${message}`;
+            console.log(`[Infinity Timer] ${message}`);
+        }
+        
+        function cleanup() {
+            stopTimer();
+            releaseWakeLock();
+        }
+        
+        // ==================== START APP ====================
+        init();
+    </script>
+</body>
+</html>
